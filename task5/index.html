@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <!DOCTYPE html>
 <html lang="en">
 
@@ -56,4 +57,64 @@
 
 </body>
 
+=======
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Online Exam Result System</title>
+</head>
+
+<body>
+
+    <h1>Online Exam Result</h1>
+
+    <button onclick="checkResult()">Check Result</button>
+
+   
+    <p id="p"></p>
+
+
+    <script>
+
+        function calculateResult() {
+
+           
+
+            return new Promise(resolve => {
+
+                setTimeout(() => {
+                   
+                    resolve("Your result is ready! You scored 85 marks.");
+                  
+                }, 3000);
+
+            });
+        }
+
+        
+        async function checkResult() {
+
+            const para = document.getElementById("p");
+
+         
+            para.innerText = "Calculating your result...";
+
+            const result = await calculateResult();
+
+            
+
+            para.innerText = result;
+
+        }
+
+    </script>
+
+</body>
+
+>>>>>>> 99fb4a97a6a815e17d186e068f27136ad901eba7
 </html>
