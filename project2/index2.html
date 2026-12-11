@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dynamic Quiz Engine - Admin Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            padding: 12px 25px;
+            border: none;
+            background: #f0f0f0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: #555;
+        }
+
+        .tab-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Admin Panel */
+        .admin-panel {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .admin-panel h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+            transform: scale(1.02);
+        }
+
+        .btn-success {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #43a047;
+            transform: scale(1.02);
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #d32f2f;
+            transform: scale(1.02);
+        }
+
+        .btn-warning {
+            background: #ff9800;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #f57c00;
+            transform: scale(1.02);
+        }
+
+        .btn-sm {
+            padding: 6px 15px;
+            font-size: 13px;
+        }
+
+        /* Questions List */
+        .questions-list {
+            margin-top: 20px;
+        }
+
+        .question-item {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .question-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .question-item .q-info {
+            flex: 1;
+        }
+
+        .question-item .q-info h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .question-item .q-info .q-options {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .question-item .q-info .q-options .correct-opt {
+            color: #4caf50;
+            font-weight: 600;
+        }
+
+        .question-item .q-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .weak-badge {
+            background: #f44336;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Quiz Section */
+        #quizSection {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+        }
+
+        #questionText {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 14px 18px;
+            margin: 8px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-size: 16px;
+            text-align: left;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #f0f0ff;
+            border-color: #667eea;
+            transform: translateX(4px);
+        }
+
+        .option-btn.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .option-btn.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+
+        .option-btn.wrong {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        #submitBtn {
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        #submitBtn:hover:not(:disabled) {
+            background: #5a67d8;
+            transform: scale(1.02);
+        }
+
+        #submitBtn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        #feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        #feedback.show {
+            display: block;
+        }
+
+        #feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border-left: 5px solid #4caf50;
+        }
+
+        #feedback.wrong {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 5px solid #f44336;
+        }
+
+        /* Stats */
+        #stats {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+        }
+
+        .stat-card h4 {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .stat-card .number {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .stat-card .number.weak {
+            color: #f44336;
+        }
+
+        .stat-card .number.correct {
+            color: #4caf50;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 15px 25px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.5s ease;
+            z-index: 999;
+        }
+
+        .toast.success {
+            background: #4caf50;
+        }
+
+        .toast.error {
+            background: #f44336;
+        }
+
+        .toast.info {
+            background: #667eea;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .question-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .question-item .q-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab-btn {
+                flex: 1;
+                text-align: center;
+                font-size: 14px;
+                padding: 10px;
+            }
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+        }
+
+        .question-count {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .question-count span {
+            font-weight: 700;
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1 style="text-align:center; color:#333; margin-bottom:5px;">📚 Dynamic Quiz Engine</h1>
+        <p style="text-align:center; color:#666; margin-bottom:20px;">Add, Edit, Delete Questions • Fully Dynamic</p>
+
+        <!-- TABS -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('quiz')">🎯 Take Quiz</button>
+            <button class="tab-btn" onclick="switchTab('admin')">⚙️ Admin Panel</button>
+        </div>
+
+        <!-- TAB 1: QUIZ -->
+        <div id="quizTab" class="tab-content active">
+            <div id="quizSection">
+                <!-- User Login -->
+                <div id="userSection"
+                    style="margin-bottom:20px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; background:white; padding:15px; border-radius:10px;">
+                    <label style="font-weight:600;">👤 Your Name:</label>
+                    <input type="text" id="userInput" placeholder="Enter your name..."
+                        style="flex:1; padding:10px 15px; border:2px solid #ddd; border-radius:8px; font-size:16px; min-width:150px;" />
+                    <button onclick="loginUser()" class="btn btn-primary">Start Quiz</button>
+                    <span id="currentUserDisplay" style="font-weight:600; color:#4caf50;"></span>
+                </div>
+
+                <!-- Quiz Info -->
+                <div
+                    style="display:flex; justify-content:space-between; align-items:center; padding:10px 15px; background:#f0f0f0; border-radius:10px; margin-bottom:20px; flex-wrap:wrap; gap:8px;">
+                    <span id="questionCounter">Login to start</span>
+                    <span id="weakBadge"
+                        style="background:#f44336; color:white; padding:4px 16px; border-radius:20px; font-size:13px; font-weight:600; display:none;">🔴
+                        Weak Question</span>
+                </div>
+
+                <!-- Question Card -->
+                <div id="questionCard">
+                    <span id="questionType"
+                        style="font-size:14px; color:#666; display:block; margin-bottom:8px;">📝</span>
+                    <h2 id="questionText">Please login to start the quiz</h2>
+                    <div id="optionsContainer"></div>
+                    <button id="submitBtn" disabled onclick="submitAnswer()">Submit Answer</button>
+                    <div id="feedback"></div>
+                </div>
+
+                <!-- Stats -->
+                <div id="stats"></div>
+            </div>
+        </div>
+
+        <!-- TAB 2: ADMIN PANEL -->
+        <div id="adminTab" class="tab-content">
+            <div class="admin-panel">
+                <h2>➕ Add New Question</h2>
+                <div class="form-group">
+                    <label>Question *</label>
+                    <input type="text" id="newQuestion" placeholder="Enter your question here..." />
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Option A *</label>
+                        <input type="text" id="optA" placeholder="Option A" />
+                    </div>
+                    <div class="form-group">
+                        <label>Option B *</label>
+                        <input type="text" id="optB" placeholder="Option B" />
+                    </div>
+                    <div class="form-group">
+                        <label>Option C *</label>
+                        <input type="text" id="optC" placeholder="Option C" />
+                    </div>
+                    <div class="form-group">
+                        <label>Option D *</label>
+                        <input type="text" id="optD" placeholder="Option D" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Correct Answer *</label>
+                    <select id="correctAnswer">
+                        <option value="0">Option A</option>
+                        <option value="1">Option B</option>
+                        <option value="2">Option C</option>
+                        <option value="3">Option D</option>
+                    </select>
+                </div>
+                <button onclick="addQuestion()" class="btn btn-success">➕ Add Question</button>
+            </div>
+
+            <!-- Question List -->
+            <div style="margin-top:20px;">
+                <h3 style="color:#333; margin-bottom:10px;">📋 All Questions</h3>
+                <div class="question-count">Total: <span id="totalQuestions">0</span> questions</div>
+                <div id="questionsList" class="questions-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  DYNAMIC QUIZ ENGINE - Complete JavaScript
+        //  Features: Add, Edit, Delete Questions with LocalStorage
+        // ============================================================
+
+        class DynamicQuizEngine {
+
+            constructor() {
+                // ---------- LOAD QUESTIONS FROM LOCALSTORAGE ----------
+                this.loadQuestions();
+
+                // If no questions, add default ones
+                if (this.questions.length === 0) {
+                    this.addDefaultQuestions();
+                }
+
+                // ---------- USER DATA ----------
+                this.userData = {};
+                this.currentUser = null;
+                this.weakQuestions = [];
+
+                // ---------- QUIZ STATE ----------
+                this.currentQuestions = [];
+                this.currentIndex = 0;
+                this.score = 0;
+                this.selectedOption = -1;
+                this.quizComplete = false;
+                this.totalQuestionsInTest = 0;
+
+                // ---------- LOAD USER DATA ----------
+                this.loadAllUserData();
+
+                // ---------- RENDER ----------
+                this.renderQuestionList();
+                this.updateQuestionCount();
+                this.updateStats();
+            }
+
+            // ============================================================
+            //  🔥 QUESTION MANAGEMENT (CRUD)
+            // ============================================================
+
+            loadQuestions() {
+                const saved = localStorage.getItem('dynamicQuizQuestions');
+                if (saved) {
+                    try {
+                        this.questions = JSON.parse(saved);
+                        console.log('📂 Loaded', this.questions.length, 'questions from storage');
+                        return;
+                    } catch (e) {
+                        console.log('⚠️ Error loading questions');
+                    }
+                }
+                this.questions = [];
+            }
+
+            saveQuestions() {
+                localStorage.setItem('dynamicQuizQuestions', JSON.stringify(this.questions));
+                console.log('💾 Saved', this.questions.length, 'questions to storage');
+                this.renderQuestionList();
+                this.updateQuestionCount();
+            }
+
+            addDefaultQuestions() {
+                this.questions = [{
+                    id: 1,
+                    question: 'What is 2 + 2?',
+                    options: ['3', '4', '5', '6'],
+                    correct: 1
+                }, {
+                    id: 2,
+                    question: 'What is the capital of India?',
+                    options: ['Mumbai', 'New Delhi', 'Kolkata', 'Chennai'],
+                    correct: 1
+                }, {
+                    id: 3,
+                    question: 'Which planet is known as the Red Planet?',
+                    options: ['Venus', 'Mars', 'Jupiter', 'Saturn'],
+                    correct: 1
+                }, {
+                    id: 4,
+                    question: 'What is the largest ocean on Earth?',
+                    options: ['Atlantic', 'Indian', 'Pacific', 'Arctic'],
+                    correct: 2
+                }, {
+                    id: 5,
+                    question: 'Which is the smallest country in the world?',
+                    options: ['Monaco', 'Vatican City', 'San Marino', 'Liechtenstein'],
+                    correct: 1
+                }];
+                this.saveQuestions();
+                console.log('📚 Added 5 default questions');
+            }
+
+            // 🔥 ADD NEW QUESTION
+            addQuestion(questionData) {
+                // Auto-generate ID
+                const maxId = this.questions.reduce((max, q) => Math.max(max, q.id), 0);
+                const newQ = {
+                    id: maxId + 1,
+                    question: questionData.question,
+                    options: questionData.options,
+                    correct: questionData.correct
+                };
+
+                this.questions.push(newQ);
+                this.saveQuestions();
+
+                // Show toast
+                this.showToast('✅ Question added successfully!', 'success');
+
+                // Clear form
+                this.clearForm();
+
+                return newQ;
+            }
+
+            // 🔥 EDIT QUESTION
+            editQuestion(id, newData) {
+                const index = this.questions.findIndex(q => q.id === id);
+                if (index === -1) {
+                    this.showToast('❌ Question not found!', 'error');
+                    return null;
+                }
+
+                this.questions[index] = { ...this.questions[index], ...newData };
+                this.saveQuestions();
+                this.showToast('✏️ Question updated!', 'info');
+                return this.questions[index];
+            }
+
+            // 🔥 DELETE QUESTION
+            deleteQuestion(id) {
+                if (!confirm('⚠️ Are you sure you want to delete this question?')) return;
+
+                const index = this.questions.findIndex(q => q.id === id);
+                if (index === -1) {
+                    this.showToast('❌ Question not found!', 'error');
+                    return;
+                }
+
+                this.questions.splice(index, 1);
+                this.saveQuestions();
+                this.showToast('🗑️ Question deleted!', 'info');
+
+                // If quiz is running, refresh
+                if (this.currentUser) {
+                    this.prepareTest();
+                    this.renderQuestion();
+                }
+            }
+
+            // ============================================================
+            //  🔥 USER MANAGEMENT
+            // ============================================================
+
+            loadAllUserData() {
+                const saved = localStorage.getItem('dynamicQuizUserData');
+                if (saved) {
+                    try {
+                        this.userData = JSON.parse(saved);
+                        console.log('📂 Loaded user data for', Object.keys(this.userData).length, 'users');
+                    } catch (e) {
+                        this.userData = {};
+                    }
+                }
+            }
+
+            saveAllUserData() {
+                localStorage.setItem('dynamicQuizUserData', JSON.stringify(this.userData));
+            }
+
+            loginUser(username) {
+                if (!username || username.trim() === '') {
+                    this.showToast('⚠️ Please enter your name!', 'error');
+                    return false;
+                }
+
+                this.currentUser = username.trim();
+                document.getElementById('currentUserDisplay').textContent = `👋 Welcome, ${this.currentUser}!`;
+
+                // Load user's weak questions
+                if (!this.userData[this.currentUser]) {
+                    this.userData[this.currentUser] = {
+                        weakQuestions: [],
+                        wrongCount: {},
+                        correctCount: {},
+                        totalAttempts: 0
+                    };
+                }
+
+                this.weakQuestions = this.userData[this.currentUser].weakQuestions || [];
+
+                // Prepare and start quiz
+                this.prepareTest();
+                this.renderQuestion();
+                this.updateStats();
+
+                document.getElementById('userInput').disabled = true;
+                document.querySelector('#userSection button').textContent = '✅ Logged In';
+
+                this.showToast(`👋 Welcome ${this.currentUser}!`, 'success');
+                console.log(`✅ User "${this.currentUser}" logged in with ${this.weakQuestions.length} weak questions`);
+
+                return true;
+            }
+
+            // ============================================================
+            //  🔥 QUIZ LOGIC WITH WEAK QUESTIONS PRIORITY
+            // ============================================================
+
+            prepareTest() {
+                if (!this.currentUser || this.questions.length === 0) {
+                    this.showToast('⚠️ No questions available! Add some in Admin Panel.', 'error');
+                    return;
+                }
+
+                this.currentQuestions = [];
+                this.currentIndex = 0;
+                this.score = 0;
+                this.quizComplete = false;
+                this.selectedOption = -1;
+
+                // ---- Get ALL weak questions ----
+                const weakQs = this.questions.filter(q => this.weakQuestions.includes(q.id));
+                const nonWeakQs = this.questions.filter(q => !this.weakQuestions.includes(q.id));
+
+                // ---- Shuffle both ----
+                const shuffledWeak = this.shuffleArray([...weakQs]);
+                const shuffledNonWeak = this.shuffleArray([...nonWeakQs]);
+
+                // ---- Combine: Weak first, then non-weak ----
+                this.currentQuestions = [...shuffledWeak, ...shuffledNonWeak];
+
+                // ---- Limit to max 10 questions or all if less ----
+                const maxQuestions = Math.min(10, this.currentQuestions.length);
+                this.currentQuestions = this.currentQuestions.slice(0, maxQuestions);
+
+                this.totalQuestionsInTest = this.currentQuestions.length;
+
+                console.log('✅ Test prepared:');
+                console.log(`   🔴 Weak: ${shuffledWeak.length}`);
+                console.log(`   📝 Total: ${this.totalQuestionsInTest}`);
+            }
+
+            renderQuestion() {
+                if (!this.currentUser) {
+                    document.getElementById('questionText').textContent = 'Please login to start the quiz';
+                    document.getElementById('submitBtn').disabled = true;
+                    return;
+                }
+
+                if (this.currentIndex >= this.currentQuestions.length || this.currentQuestions.length === 0) {
+                    this.showCompletion();
+                    return;
+                }
+
+                const question = this.currentQuestions[this.currentIndex];
+                const isWeak = this.weakQuestions.includes(question.id);
+
+                document.getElementById('questionText').textContent = question.question;
+                document.getElementById('questionCounter').textContent =
+                    `Question ${this.currentIndex + 1}/${this.totalQuestionsInTest}`;
+
+                const badge = document.getElementById('weakBadge');
+                if (isWeak) {
+                    badge.style.display = 'inline';
+                    document.getElementById('questionType').textContent = '🔴 WEAK QUESTION (Priority)';
+                } else {
+                    badge.style.display = 'none';
+                    document.getElementById('questionType').textContent = '📝 Regular Question';
+                }
+
+                const container = document.getElementById('optionsContainer');
+                container.innerHTML = '';
+                const letters = ['A', 'B', 'C', 'D'];
+                question.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = `${letters[idx]}. ${opt}`;
+                    btn.dataset.index = idx;
+                    btn.onclick = () => this.selectOption(idx);
+                    container.appendChild(btn);
+                });
+
+                this.selectedOption = -1;
+                document.getElementById('submitBtn').disabled = true;
+                document.getElementById('submitBtn').textContent = 'Submit Answer';
+
+                const feedback = document.getElementById('feedback');
+                feedback.className = 'show';
+                feedback.style.display = 'none';
+
+                this.updateStats();
+            }
+
+            selectOption(index) {
+                this.selectedOption = index;
+                const buttons = document.querySelectorAll('.option-btn');
+                buttons.forEach((btn, i) => {
+                    btn.classList.toggle('selected', i === index);
+                });
+                document.getElementById('submitBtn').disabled = false;
+            }
+
+            submitAnswer() {
+                if (this.selectedOption === -1 || !this.currentUser) return;
+
+                const question = this.currentQuestions[this.currentIndex];
+                if (!question) return;
+
+                const isCorrect = (this.selectedOption === question.correct);
+                const feedback = document.getElementById('feedback');
+                const buttons = document.querySelectorAll('.option-btn');
+                const submitBtn = document.getElementById('submitBtn');
+
+                buttons.forEach(btn => btn.disabled = true);
+                submitBtn.disabled = true;
+
+                buttons.forEach((btn, idx) => {
+                    if (idx === question.correct) btn.classList.add('correct');
+                    if (idx === this.selectedOption && !isCorrect) btn.classList.add('wrong');
+                });
+
+                feedback.style.display = 'block';
+                if (isCorrect) {
+                    feedback.className = 'show correct';
+                    feedback.textContent = '✅ Correct! Well done!';
+                    this.handleCorrect(question);
+                    this.score++;
+                } else {
+                    feedback.className = 'show wrong';
+                    feedback.textContent = `❌ Wrong! Correct answer: ${question.options[question.correct]}`;
+                    this.handleWrong(question);
+                }
+
+                setTimeout(() => {
+                    feedback.style.display = 'none';
+                    this.currentIndex++;
+                    this.renderQuestion();
+                    this.updateStats();
+                    this.saveAllUserData();
+                }, 1800);
+            }
+
+            handleWrong(question) {
+                // Mark as weak
+                if (!this.weakQuestions.includes(question.id)) {
+                    this.weakQuestions.push(question.id);
+                    console.log(`🔴 Question ${question.id} marked as WEAK`);
+                }
+
+                // Update user data
+                const user = this.userData[this.currentUser];
+                if (!user.wrongCount) user.wrongCount = {};
+                user.wrongCount[question.id] = (user.wrongCount[question.id] || 0) + 1;
+                user.weakQuestions = this.weakQuestions;
+                user.totalAttempts = (user.totalAttempts || 0) + 1;
+
+                // Move weak question to front
+                const idx = this.currentQuestions.indexOf(question);
+                if (idx > 0) {
+                    this.currentQuestions.splice(idx, 1);
+                    this.currentQuestions.splice(this.currentIndex + 1, 0, question);
+                }
+
+                this.showToast(`🔴 Question marked as WEAK!`, 'info');
+            }
+
+            handleCorrect(question) {
+                const user = this.userData[this.currentUser];
+                if (!user.correctCount) user.correctCount = {};
+                user.correctCount[question.id] = (user.correctCount[question.id] || 0) + 1;
+
+                // Remove from weak after 3 consecutive corrects
+                if (this.weakQuestions.includes(question.id) &&
+                    user.correctCount[question.id] >= 3) {
+                    this.weakQuestions = this.weakQuestions.filter(id => id !== question.id);
+                    user.weakQuestions = this.weakQuestions;
+                    console.log(`✅ Question ${question.id} removed from WEAK (3 corrects)`);
+                }
+            }
+
+            showCompletion() {
+                this.quizComplete = true;
+                const card = document.getElementById('questionCard');
+                const weakQs = this.questions.filter(q => this.weakQuestions.includes(q.id));
+
+                let weakHTML = '';
+                if (weakQs.length > 0) {
+                    weakHTML = `
+                        <div style="background:#fff3cd; padding:15px; border-radius:10px; margin:15px 0; text-align:left;">
+                            <h4 style="color:#856404; margin-bottom:8px;">🔴 Weak Questions (Will appear FIRST next time)</h4>
+                            ${weakQs.map(q => `<div style="padding:5px 10px; margin:4px 0; background:white; border-radius:5px; border-left:3px solid #f44336;">${q.question}</div>`).join('')}
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div style="text-align:center; padding:20px 0;">
+                        <h2 style="font-size:32px; margin-bottom:10px;">🎉 Test Complete!</h2>
+                        <div style="font-size:48px; font-weight:700; color:#667eea; margin:15px 0;">${this.score} / ${this.totalQuestionsInTest}</div>
+                        <p style="font-size:16px; color:#555;">✅ Correct: ${this.score} &nbsp;|&nbsp; ❌ Wrong: ${this.totalQuestionsInTest - this.score}</p>
+                        ${weakHTML}
+                        <button onclick="restartQuiz()" style="padding:15px 40px; background:#667eea; color:white; border:none; border-radius:10px; font-size:18px; font-weight:600; cursor:pointer; margin-top:10px;">
+                            🔄 Start New Test
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('questionCounter').textContent = '✅ Complete!';
+                document.getElementById('weakBadge').style.display = 'none';
+                this.updateStats();
+            }
+
+            // ============================================================
+            //  RENDER QUESTION LIST (Admin Panel)
+            // ============================================================
+
+            renderQuestionList() {
+                const container = document.getElementById('questionsList');
+
+                if (this.questions.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <h3>📭 No Questions Yet</h3>
+                            <p>Add your first question using the form above!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = this.questions.map(q => `
+                    <div class="question-item">
+                        <div class="q-info">
+                            <h4>Q${q.id}. ${q.question}</h4>
+                            <div class="q-options">
+                                ${q.options.map((opt, idx) =>
+                    `<span ${idx === q.correct ? 'class="correct-opt"' : ''}>${['A', 'B', 'C', 'D'][idx]}. ${opt}</span>`
+                ).join(' | ')}
+                                ${this.weakQuestions.includes(q.id) ? ' <span class="weak-badge">WEAK</span>' : ''}
+                            </div>
+                        </div>
+                        <div class="q-actions">
+                            <button class="btn btn-warning btn-sm" onclick="editQuestionPrompt(${q.id})">✏️</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${q.id})">🗑️</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            updateQuestionCount() {
+                document.getElementById('totalQuestions').textContent = this.questions.length;
+            }
+
+            // ============================================================
+            //  STATS
+            // ============================================================
+
+            updateStats() {
+                const container = document.getElementById('stats');
+                if (!this.currentUser) {
+                    container.innerHTML = `
+                        <div class="stat-card">
+                            <h4>Status</h4>
+                            <div class="number" style="font-size:16px;">Login to start</div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const weakCount = this.weakQuestions.length;
+                container.innerHTML = `
+                    <div class="stat-card">
+                        <h4>Total Questions</h4>
+                        <div class="number">${this.questions.length}</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>🔴 Weak</h4>
+                        <div class="number weak">${weakCount}</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>✅ Score</h4>
+                        <div class="number correct">${this.score}</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>⚡ Priority</h4>
+                        <div class="number">${weakCount > 0 ? 'Active' : 'None'}</div>
+                    </div>
+                `;
+            }
+
+            // ============================================================
+            //  UTILITY
+            // ============================================================
+
+            shuffleArray(arr) {
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+
+            showToast(message, type = 'info') {
+                const existing = document.querySelector('.toast');
+                if (existing) existing.remove();
+
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.textContent = message;
+                document.body.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(-20px)';
+                    setTimeout(() => toast.remove(), 500);
+                }, 3000);
+            }
+
+            clearForm() {
+                document.getElementById('newQuestion').value = '';
+                document.getElementById('optA').value = '';
+                document.getElementById('optB').value = '';
+                document.getElementById('optC').value = '';
+                document.getElementById('optD').value = '';
+                document.getElementById('correctAnswer').value = '0';
+            }
+
+            restart() {
+                if (!this.currentUser) {
+                    this.showToast('⚠️ Please login first!', 'error');
+                    return;
+                }
+                this.prepareTest();
+                this.renderQuestion();
+                this.updateStats();
+                // Rebuild question card if it was completion screen
+                const card = document.getElementById('questionCard');
+                if (card.querySelector('.completion-box')) {
+                    card.innerHTML = `
+                        <span id="questionType" style="font-size:14px; color:#666; display:block; margin-bottom:8px;">📝</span>
+                        <h2 id="questionText">Loading...</h2>
+                        <div id="optionsContainer"></div>
+                        <button id="submitBtn" disabled onclick="submitAnswer()">Submit Answer</button>
+                        <div id="feedback"></div>
+                    `;
+                    this.renderQuestion();
+                }
+                this.showToast('🔄 New test started!', 'info');
+            }
+        }
+
+        // ============================================================
+        //  GLOBAL FUNCTIONS
+        // ============================================================
+
+        let quiz;
+
+        function initQuiz() {
+            quiz = new DynamicQuizEngine();
+
+            // Global functions for inline onclick
+            window.loginUser = function () {
+                const input = document.getElementById('userInput');
+                quiz.loginUser(input.value);
+            };
+
+            window.submitAnswer = function () {
+                if (quiz) quiz.submitAnswer();
+            };
+
+            window.restartQuiz = function () {
+                if (quiz) quiz.restart();
+            };
+
+            window.switchTab = function (tab) {
+                // Hide all tabs
+                document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+                document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+                // Show selected
+                if (tab === 'quiz') {
+                    document.getElementById('quizTab').classList.add('active');
+                    document.querySelectorAll('.tab-btn')[0].classList.add('active');
+                } else {
+                    document.getElementById('adminTab').classList.add('active');
+                    document.querySelectorAll('.tab-btn')[1].classList.add('active');
+                    quiz.renderQuestionList();
+                }
+            };
+
+            window.addQuestion = function () {
+                const question = document.getElementById('newQuestion').value.trim();
+                const optA = document.getElementById('optA').value.trim();
+                const optB = document.getElementById('optB').value.trim();
+                const optC = document.getElementById('optC').value.trim();
+                const optD = document.getElementById('optD').value.trim();
+                const correct = parseInt(document.getElementById('correctAnswer').value);
+
+                if (!question || !optA || !optB || !optC || !optD) {
+                    quiz.showToast('⚠️ Please fill all fields!', 'error');
+                    return;
+                }
+
+                quiz.addQuestion({
+                    question: question,
+                    options: [optA, optB, optC, optD],
+                    correct: correct
+                });
+
+                // Switch to quiz tab to see new question
+                setTimeout(() => {
+                    if (quiz.currentUser) {
+                        quiz.prepareTest();
+                        quiz.renderQuestion();
+                    }
+                }, 500);
+            };
+
+            window.deleteQuestion = function (id) {
+                quiz.deleteQuestion(id);
+                quiz.renderQuestionList();
+                quiz.updateQuestionCount();
+                if (quiz.currentUser) {
+                    quiz.prepareTest();
+                    quiz.renderQuestion();
+                }
+            };
+
+            window.editQuestionPrompt = function (id) {
+                const q = quiz.questions.find(q => q.id === id);
+                if (!q) return;
+
+                const newQuestion = prompt('Edit Question:', q.question);
+                if (newQuestion === null) return;
+
+                const newOpts = [];
+                for (let i = 0; i < 4; i++) {
+                    const opt = prompt(`Option ${['A', 'B', 'C', 'D'][i]}:`, q.options[i]);
+                    if (opt === null) return;
+                    newOpts.push(opt);
+                }
+
+                const newCorrect = prompt(`Correct answer (0=A, 1=B, 2=C, 3=D):`, q.correct);
+                if (newCorrect === null) return;
+
+                quiz.editQuestion(id, {
+                    question: newQuestion,
+                    options: newOpts,
+                    correct: parseInt(newCorrect)
+                });
+
+                quiz.renderQuestionList();
+                if (quiz.currentUser) {
+                    quiz.prepareTest();
+                    quiz.renderQuestion();
+                }
+            };
+
+            // Enter key support
+            document.getElementById('userInput').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') loginUser();
+            });
+
+            document.querySelectorAll('.form-group input').forEach(input => {
+                input.addEventListener('keypress', function (e) {
+                    if (e.key === 'Enter') addQuestion();
+                });
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', initQuiz);
+
+        console.log('🚀 Dynamic Quiz Engine Loaded!');
+        console.log('💡 Features: Add/Edit/Delete Questions • Weak Questions Priority • User Tracking');
+        console.log('📝 Go to Admin Panel to add questions!');
+    </script>
+
+</body>
+
+</html>
